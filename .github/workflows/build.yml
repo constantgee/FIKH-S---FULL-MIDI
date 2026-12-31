@@ -50,12 +50,12 @@ jobs:
           # 1. felucca-bsp's script (GitHub mirror, pinned revision)
           if fm1-base/bsp/tools/get_sdk.sh "$SDK"; then exit 0; fi
           rm -rf "$SDK"
-          # 2. JieLi's own repository on Gitee, the tag, only the tools folder
-          if git clone --depth 1 --branch "$TAG" --filter=blob:none --sparse https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$SDK" \
+          # 2. GitHub mirror (default branch, sparse tools folder)
+          if git clone --depth 1 --filter=blob:none --sparse https://github.com/amitv87/fw-AC79_AIoT_SDK.git "$SDK" \
              && git -C "$SDK" sparse-checkout set cpu/wl82/tools; then :; else
             rm -rf "$SDK"
-            # 3. the whole tag, shallow
-            git clone --depth 1 --branch "$TAG" https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$SDK"
+            # 3. GitHub mirror (full shallow clone fallback)
+            git clone --depth 1 https://github.com/amitv87/fw-AC79_AIoT_SDK.git "$SDK"
           fi
           cd "$SDK"
           echo "4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4  cpu/wl82/tools/uboot.boot" | sha256sum -c -
