@@ -27,9 +27,7 @@
 #include "fikh_core.h"
 #include "ui_serif.h"
 
-/* constantgee: Added drop-in extended MIDI CC handler (CC 44-54) for external
- * controllers like Roto-Control. See midi_ext.h for the CC map and button hooks. */
-#include "midi_ext.h"
+
 
 #define SR 44100.0f
 
@@ -338,6 +336,11 @@ static void param_set(int p, int v)
 #define CQ 32
 static volatile uint32_t cq[CQ], cq_w, cq_r;
 static void algo_set(int a);
+
+/* constantgee: Added drop-in extended MIDI CC handler (CC 44-54) for external
+ * controllers like Roto-Control. See midi_ext.h for the CC map and button hooks. */
+#include "midi_ext.h"
+
 static void cc_queue(void)
 {
     while (cq_r != cq_w) {
