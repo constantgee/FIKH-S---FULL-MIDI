@@ -27,6 +27,10 @@
 #include "fikh_core.h"
 #include "ui_serif.h"
 
+/* constantgee: Added drop-in extended MIDI CC handler (CC 44-54) for external
+ * controllers like Roto-Control. See midi_ext.h for the CC map and button hooks. */
+#include "midi_ext.h"
+
 #define SR 44100.0f
 
 /* ------------------------------------------------------- der Klang-Speicher --- */
@@ -344,6 +348,10 @@ static void cc_queue(void)
                 algo_set((int)n);
             continue;
         }
+        /* constantgee: Hand off extended CCs (SEED, SCAN, ALGO, and optional
+         * button/snapshot actions defined in midi_ext.h) before standard CC 20-43. */
+        if (midi_ext_handle(n, q >> 24 & 0x7Fu))
+            continue;
         i = n - CC_FIRST;
         param_set(PAGE_K[i / 4][i % 4], (int)(q >> 24 & 0x7Fu));
         if (i / 4 == ui.page)
@@ -1481,8 +1489,10 @@ static void midi_in(void)                /* im Audio-Interrupt: Noten, Pitch Ben
             fk_bend(((float)(int)(d2 << 7 | d1) - 8192.0f) * (2.0f / 8192.0f));
         else if (ty == 0xB0u && (d1 == 123u || d1 == 120u))
             fk_all_off();
-        else if ((ty == 0xB0u && d1 >= CC_FIRST && d1 < CC_FIRST + 4u * NPAGES) || ty == 0xC0u) {
-            if (cq_w - cq_r < CQ)        /* die Regler (CC 20 ...), PROGRAM CHANGE: für app_frame */
+        /* constantgee: Extended upper CC bound from stock CC 43 up to CC_EXT_LAST
+         * (CC 54) so custom CCs in midi_ext.h are accepted by the MIDI queue. */
+        else if ((ty == 0xB0u && d1 >= CC_FIRST && d1 <= CC_EXT_LAST) || ty == 0xC0u) { 
+    if (cq_w - cq_r < CQ)        /* die Regler (CC 20 ...), PROGRAM CHANGE: für app_frame */
                 cq[cq_w++ % CQ] = pkt;
         } else if (ty == 0xB0u && d1 == 1u) {
             uint8_t o[FK_NP];
